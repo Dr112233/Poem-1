@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Şeirlər və Hekayələr</title>
+
+<style>
+:root {
+    --neon:#22d3ee;
+    --danger:#ef4444;
+}
+
+body{
+    margin:0;
+    font-family:Georgia,serif;
+    background:radial-gradient(circle at top,#020617,#000);
+    color:#e5e7eb;
+}
+
+/* 🔐 LOCK */
+#lock{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle,#020617,#000);
+    z-index:999;
+}
+.lock-box{
+    padding:40px;
+    border-radius:20px;
+    border:2px solid var(--neon);
+    box-shadow:0 0 25px var(--neon);
+    text-align:center;
+}
+.lock-box h2{
+    color:var(--neon);
+    text-shadow:0 0 10px var(--neon);
+}
+.lock-box input{
+    width:100%;
+    padding:12px;
+    background:transparent;
+    border:1px solid var(--neon);
+    color:white;
+    border-radius:8px;
+    margin:15px 0;
+    text-align:center;
+}
+.lock-box button{
+    background:transparent;
+    border:1px solid var(--neon);
+    color:var(--neon);
+    padding:10px 30px;
+    border-radius:30px;
+    cursor:pointer;
+}
+.lock-box button:hover{
+    background:var(--neon);
+    color:black;
+}
+
+/* MAIN */
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:40px 20px;
+    display:none;
+}
+h1{
+    text-align:center;
+    color:var(--neon);
+    text-shadow:0 0 15px var(--neon);
+}
+.section-title{
+    margin-top:60px;
+    color:var(--neon);
+    text-shadow:0 0 10px var(--neon);
+}
+
+/* EDITOR */
+.editor{
+    border:1px solid var(--neon);
+    box-shadow:0 0 15px rgba(34,211,238,.4);
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:30px;
+}
+input,textarea{
+    width:100%;
+    background:transparent;
+    border:1px solid #334155;
+    color:white;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+button{
+    background:transparent;
+    border:1px solid var(--neon);
+    color:var(--neon);
+    padding:10px 25px;
+    border-radius:30px;
+    cursor:pointer;
+    text-shadow:0 0 8px var(--neon);
+}
+button:hover{
+    background:var(--neon);
+    color:black;
+}
+
+/* CARD */
+.card{
+    border:1px solid rgba(34,211,238,.4);
+    box-shadow:0 0 20px rgba(34,211,238,.25);
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:25px;
+    animation:fade .6s ease;
+}
+.card h2{
+    color:var(--neon);
+}
+.card p{
+    white-space:pre-line;
+    line-height:1.8;
+}
+.actions button{
+    margin-right:10px;
+}
+.delete{
+    border-color:var(--danger);
+    color:var(--danger);
+    text-shadow:0 0 8px var(--danger);
+}
+
+@keyframes fade{
+    from{opacity:0;transform:translateY(25px)}
+    to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOCK -->
+<div id="lock">
+    <div class="lock-box">
+        <h2>🔐 Giriş Kodu</h2>
+        <input type="password" id="pass" placeholder="Kodu yaz">
+        <button onclick="unlock()">Daxil ol</button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="site">
+
+<h1>📚 Şeirlər və Hekayələr</h1>
+
+<!-- ✍️ POEM -->
+<h2 class="section-title">📜 Şeir əlavə et</h2>
+<div class="editor">
+    <input id="poemTitle" placeholder="Şeirin başlığı">
+    <textarea id="poemContent" rows="5" placeholder="Şeiri yaz..."></textarea>
+    <button onclick="savePoem()">Yadda saxla</button>
+</div>
+<div id="poems"></div>
+
+<!-- ✍️ STORY -->
+<h2 class="section-title">📖 Hekayə əlavə et</h2>
+<div class="editor">
+    <input id="storyTitle" placeholder="Hekayənin başlığı">
+    <textarea id="storyContent" rows="8" placeholder="Hekayəni yaz..."></textarea>
+    <button onclick="saveStory()">Yadda saxla</button>
+</div>
+<div id="stories"></div>
+
+</div>
+
+<script>
+const PASSWORD="melek2007";
+
+/* DATA */
+let poems=JSON.parse(localStorage.getItem("poems"))||[];
+let stories=JSON.parse(localStorage.getItem("stories"))||[];
+let editPoemIndex=null;
+let editStoryIndex=null;
+
+/* LOCK */
+function unlock(){
+    if(pass.value===PASSWORD){
+        lock.style.display="none";
+        site.style.display="block";
+        renderPoems();
+        renderStories();
+    } else alert("Yanlış kod!");
+}
+
+/* POEMS */
+function savePoem(){
+    if(!poemTitle.value||!poemContent.value) return alert("Boş buraxma!");
+    if(editPoemIndex===null) poems.unshift({title:poemTitle.value,content:poemContent.value});
+    else{poems[editPoemIndex]={title:poemTitle.value,content:poemContent.value};editPoemIndex=null;}
+    localStorage.setItem("poems",JSON.stringify(poems));
+    poemTitle.value="";poemContent.value="";
+    renderPoems();
+}
+function renderPoems(){
+    poemsDiv.innerHTML="";
+    poems.forEach((p,i)=>{
+        const d=document.createElement("div");
+        d.className="card";
+        d.innerHTML=`
+            <h2>${p.title}</h2>
+            <p>${p.content}</p>
+            <div class="actions">
+                <button>Dəyiş</button>
+                <button class="delete">Sil</button>
+            </div>`;
+        d.querySelector("button").onclick=()=>{poemTitle.value=p.title;poemContent.value=p.content;editPoemIndex=i;window.scrollTo({top:0,behavior:"smooth"});}
+        d.querySelector(".delete").onclick=()=>{if(confirm("Silinsin?")){poems.splice(i,1);localStorage.setItem("poems",JSON.stringify(poems));renderPoems();}}
+        poemsDiv.appendChild(d);
+    });
+}
+
+/* STORIES */
+function saveStory(){
+    if(!storyTitle.value||!storyContent.value) return alert("Boş buraxma!");
+    if(editStoryIndex===null) stories.unshift({title:storyTitle.value,content:storyContent.value});
+    else{stories[editStoryIndex]={title:storyTitle.value,content:storyContent.value};editStoryIndex=null;}
+    localStorage.setItem("stories",JSON.stringify(stories));
+    storyTitle.value="";storyContent.value="";
+    renderStories();
+}
+function renderStories(){
+    storiesDiv.innerHTML="";
+    stories.forEach((s,i)=>{
+        const d=document.createElement("div");
+        d.className="card";
+        d.innerHTML=`
+            <h2>${s.title}</h2>
+            <p>${s.content}</p>
+            <div class="actions">
+                <button>Dəyiş</button>
+                <button class="delete">Sil</button>
+            </div>`;
+        d.querySelector("button").onclick=()=>{storyTitle.value=s.title;storyContent.value=s.content;editStoryIndex=i;window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
+        d.querySelector(".delete").onclick=()=>{if(confirm("Silinsin?")){stories.splice(i,1);localStorage.setItem("stories",JSON.stringify(stories));renderStories();}}
+        storiesDiv.appendChild(d);
+    });
+}
+
+/* SHORTCUTS */
+const poemsDiv=document.getElementById("poems");
+const storiesDiv=document.getElementById("stories");
+</script>
+
+</body>
+</html>
